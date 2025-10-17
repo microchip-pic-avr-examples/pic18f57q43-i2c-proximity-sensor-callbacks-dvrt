@@ -13,7 +13,7 @@
 
 The [I<sup>2</sup>C Proximity Sensor example](https://onlinedocs.microchip.com/v2/keyword-lookup?keyword=I2C.HOST.EX.RUNNING.I2C.HOST.PROXIMITY.SENSOR&version=latest&redirect=true "I2C Proximity Sensor example"
 ), of the [MCC Melody I<sup>2</sup>C Example Component (for the Curiosity Nano Explorer)](https://onlinedocs.microchip.com/v2/keyword-lookup?keyword=I2C.HOST.EXAMPLE.COMPONENT&version=latest&redirect=true "MCC Melody I<sup>2</sup>C Example Component for the Curiosity Nano Explorer"
-), is used here in the Callbacks implementation, with the DV Run Time (DVRT) visualization. 
+), is used here in the Callbacks implementation with the DV Run Time (DVRT) visualization. 
 
 ![alt text](images/pic18f57q43-i2c-proximity-sensor-callbacks-dvrt_intro.png)
 
