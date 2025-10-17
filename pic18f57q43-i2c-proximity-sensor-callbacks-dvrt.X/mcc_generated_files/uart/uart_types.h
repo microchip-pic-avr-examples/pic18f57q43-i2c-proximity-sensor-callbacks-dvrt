@@ -7,7 +7,7 @@
  * 
  * @brief This file contains the enumeration of different Universal Asynchronous Receiver and Transmitter (UART) baud rates.
  *
- * @version UART Driver Version 3.0.2
+ * @version UART Driver Version 3.0.3
 */
 /*
 © [2025] Microchip Technology Inc. and its subsidiaries.
@@ -54,6 +54,7 @@ extern "C" {
 @brief This Enum can be used to set the UART standard
 baud-rates using \ref UARTx_BRGSet function e.g. \ref UART1_BRGSet.
 */
+/* cppcheck-suppress misra-c2012-2.4 */
 enum UART_STANDARD_BAUDS{
 UART_110 = 0,
 UART_300 = 1,

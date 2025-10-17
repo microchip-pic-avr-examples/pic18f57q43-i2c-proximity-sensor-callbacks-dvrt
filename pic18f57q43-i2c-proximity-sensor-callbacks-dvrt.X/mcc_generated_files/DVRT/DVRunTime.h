@@ -7,7 +7,9 @@
  * 
  * @brief This file contains the API prototypes for the dvruntime driver module.
  *
- * @version dvruntime Version 1.0.0.
+ * @version dvruntime Package Version 2.0.0.
+ *
+ * @version dvruntime Driver Version 2.0.0.
 */
 /*
 © [2025] Microchip Technology Inc. and its subsidiaries.

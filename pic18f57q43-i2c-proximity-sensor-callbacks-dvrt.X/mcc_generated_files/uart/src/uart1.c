@@ -7,7 +7,7 @@
  * 
  * @brief This is the generated driver implementation file for the UART1 driver using the Universal Asynchronous Receiver and Transmitter (UART) module.
  *
- * @version UART1 Driver Version 3.0.8
+ * @version UART1 Driver Version 3.0.9
 */
 
 /*
@@ -82,11 +82,12 @@ const uart_drv_interface_t UART1 = {
 */
 static volatile uint8_t uart1TxHead = 0;
 static volatile uint8_t uart1TxTail = 0;
-static volatile uint8_t uart1TxBuffer[UART1_TX_BUFFER_SIZE];
 static volatile uint8_t uart1TxBufferRemaining;
+static volatile uint8_t uart1TxBuffer[UART1_TX_BUFFER_SIZE];
 
 static volatile uint8_t uart1RxHead = 0;
 static volatile uint8_t uart1RxTail = 0;
+static volatile uint8_t uart1RxCount;
 static volatile uint8_t uart1RxBuffer[UART1_RX_BUFFER_SIZE];
 /**
  * @misradeviation{@advisory,19.2}
@@ -94,7 +95,6 @@ static volatile uint8_t uart1RxBuffer[UART1_RX_BUFFER_SIZE];
  */
  /* cppcheck-suppress misra-c2012-19.2 */
 static volatile uart1_status_t uart1RxStatusBuffer[UART1_RX_BUFFER_SIZE];
-static volatile uint8_t uart1RxCount;
 
  /**
  * @misradeviation{@advisory,19.2}
@@ -344,7 +344,8 @@ uint8_t UART1_Read(void)
 void UART1_ReceiveISR(void)
 {
     uint8_t regValue;
-	uint8_t tempRxHead;
+    uint8_t tempRxHead;
+
     // use this default receive interrupt handler code
     uart1RxStatusBuffer[uart1RxHead].status = 0;
 

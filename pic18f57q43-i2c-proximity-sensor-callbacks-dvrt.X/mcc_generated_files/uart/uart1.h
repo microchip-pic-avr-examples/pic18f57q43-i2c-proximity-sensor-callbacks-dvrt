@@ -7,7 +7,7 @@
  * 
  * @brief This file contains API prototypes and other data types for the the Universal Asynchronous Receiver and Transmitter (UART) module.
  *
- * @version UART1 Driver Version 3.0.8
+ * @version UART1 Driver Version 3.0.9
 */
 /*
 © [2025] Microchip Technology Inc. and its subsidiaries.

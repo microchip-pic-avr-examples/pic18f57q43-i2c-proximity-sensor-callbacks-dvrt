@@ -7,7 +7,9 @@
  * 
  * @brief This file contains the macros for the configuration of the dvruntime module.
  *
- * @version dvruntime Version 1.0.0.
+ * @version dvruntime Package Version 2.0.0.
+ *
+ * @version dvruntime Driver Version 2.0.0.
 */
 /*
 © [2025] Microchip Technology Inc. and its subsidiaries.
@@ -40,14 +42,14 @@
 
 #endif
 
-#define DYNAMIC_VAR_PTR_COUNT  8       /* Number of Dynamic Variables Pointers in the Monitor Table */ 	
-#define DV_STREAM_TIME		   20      /* Streaming time interval (time dependent on main loop tick) */
-#define DV_RX_CMD_TIMEOUT	   200     /* Command timeout: Timeout after number of times DVRT_process() is called */
+#define DYNAMIC_VAR_PTR_COUNT  8U       /* Number of Dynamic Variables Pointers in the Monitor Table */ 	
+#define DV_STREAM_TIME		   20U      /* Streaming time interval (time dependent on main loop tick) */
+#define DV_RX_CMD_TIMEOUT	   200U     /* Command timeout: Timeout after number of times DVRT_process() is called */
 #define DV_FW_CODE			   (uint16_t)261 /* Project Firmware Code */
 
-#define DV_START_OF_FRAME	0x03       /* Start Frame Byte */
-#define DV_END_OF_FRAME		0xFC       /* End Frame Byte */
-#define DV_RX_CMD_MIN_SIZE	3          /* Minimun number of byte in a RX command */
+#define DV_START_OF_FRAME	0x03U       /* Start Frame Byte */
+#define DV_END_OF_FRAME		0xFCU       /* End Frame Byte */
+#define DV_RX_CMD_MIN_SIZE	3U          /* Minimun number of byte in a RX command */
 
 /** @} */ 
 #ifdef __cplusplus

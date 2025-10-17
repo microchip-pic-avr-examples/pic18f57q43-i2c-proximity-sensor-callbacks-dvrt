@@ -7,7 +7,9 @@
  *
  * @brief This file contains the data types used for the operation of the dvruntime module.
  *
- * @version dvruntime Version 1.0.0.
+ * @version dvruntime Package Version 2.0.0.
+ *
+ * @version dvruntime Driver Version 2.0.0.
 */
 /*
 © [2025] Microchip Technology Inc. and its subsidiaries.
@@ -53,16 +55,15 @@
  * @enum DVRT_commands
  * @brief Enum containing a list of commands used to implement the DV Run Time protocol. 
  */
-typedef enum DVRT_commands{ 
-    UPDATE_VARIABLE_POINTER_TABLE=0,  
-    UPDATE_VARIABLE_VALUE=1,     
-    UPDATE_STREAMING_TICK=2,     
-    TURN_STREAMING_OFF=3,        
-    TURN_STREAMING_ON=4,         
-    ONE_SHOT_READ=5,             
-    PING=6                     
-} DVRT_commands;	
-
+enum {
+    UPDATE_VARIABLE_POINTER_TABLE = 0,
+    UPDATE_VARIABLE_VALUE = 1,
+    UPDATE_STREAMING_TICK = 2,
+    TURN_STREAMING_OFF = 3,
+    TURN_STREAMING_ON = 4,
+    ONE_SHOT_READ = 5,
+    PING = 6
+};
 
 /**
  * @ingroup dvruntime
@@ -117,7 +118,7 @@ typedef struct __attribute__((packed)) DVRT_StreamIntervalUpdate {
 /**
  * @ingroup dvruntime
  * @struct DVRT_CommandTemplate
- * @brief Typedef for struct containing the elements needegit d for a generic DVRT command.  
+ * @brief Typedef for struct containing the elements needed for a generic DVRT command.  
  */
 typedef struct DVRT_CommandTemplate{
     uint8_t startOfFrame;                    /* Start of frame */
@@ -125,17 +126,6 @@ typedef struct DVRT_CommandTemplate{
     uint8_t data;				             /* Data payload of command */		
     uint8_t endOfFrame;                      /* End of frame */
 } DVRT_CommandTemplate_t;
-
-/**
- * @ingroup dvruntime
- * @struct DVPMTs
- * @brief Typedef for element of the Dynamic Variable Pointer Monitor Table (DVPMT).
- */
-typedef struct DVPMTs {				 
-	uint8_t * address;		                /* Size of address */		 
-    uint8_t size;                           /* Pointer to address of Variable Pointer Table */	
-} DVPMT_t;
-
 
 typedef size_t DVRT_error_t;                /* Type used for catching UART errors */
 

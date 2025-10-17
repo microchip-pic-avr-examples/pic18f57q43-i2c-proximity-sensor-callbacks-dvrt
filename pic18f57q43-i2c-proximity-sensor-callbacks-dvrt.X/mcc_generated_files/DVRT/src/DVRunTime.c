@@ -7,7 +7,9 @@
  * 
  * @brief This file contains the driver implementation for the dvruntime driver module.
  * 
- * @version dvruntime Version 1.0.0.
+ * @version dvruntime Package Version 2.0.0.
+ *
+ * @version dvruntime Driver Version 2.0.0.
 */
 /*
 © [2025] Microchip Technology Inc. and its subsidiaries.
@@ -43,17 +45,17 @@
   Section: Macro Declarations
 */
 
-static const uart_drv_interface_t *UART_DV = &UART1;
+extern const uart_drv_interface_t *UART_DV = &UART1;
 static const struct TIMER_INTERFACE *TIMER_DVRT = &Timer0;
 
-DVRT_error_t error;
+static DVRT_error_t error;
 
 /**
   Section: Driver Interface
 */
 void DVRT_UART_RX_CallBack(void);
 void DVRT_HandleCommand(void);
-void DVRT_UART_WriteByte(uint8_t);
+void DVRT_UART_WriteByte(uint8_t txData);
 void DVRT_WritePacket(void);
 void DVRT_Error_Callback(void);
 
@@ -68,9 +70,9 @@ const DVRT_interface_t DVRT = {
   Section: Variables
 */
 
-DVRT_VariablePointerTableEntry_t DVPMT[DYNAMIC_VAR_PTR_COUNT];		/* Dynamic Variable Pointer Monitor Array */
+static DVRT_VariablePointerTableEntry_t DVPMT[DYNAMIC_VAR_PTR_COUNT];		/* Dynamic Variable Pointer Monitor Array */
 
-volatile union DVCmds {
+static volatile union DVCmds {
     DVRT_StreamUpdates_t stream;
     DVRT_VariableUpdate_t Var;
     DVRT_StreamIntervalUpdate_t interval;
@@ -78,18 +80,20 @@ volatile union DVCmds {
     uint8_t DVCmdArray[sizeof (DVRT_StreamUpdates_t)];
 } DVRT_ReceivedCmd;								
 
-volatile const uint16_t dvIdFw = DV_FW_CODE;
+static volatile const uint16_t dvIdFw = DV_FW_CODE;
+static volatile uint8_t rxBufPtr;
+static volatile uint8_t DVFrameCounter;
+static uint16_t DVStreamInterval;
+static uint16_t DVStreamInterval_Counter;
+static uint16_t DVCmdInterval;
+static uint16_t DVCmdInterval_Counter;
+static size_t USART_Error; 
 
-volatile uint8_t rxBufPtr, DVFrameCounter;
-
-uint16_t DVStreamInterval, DVStreamInterval_Counter;
-uint16_t DVCmdInterval, DVCmdInterval_Counter;
-
-struct flagS{
+static struct flagS{
     unsigned streamOn	: 1;	/* Streaming On */
 	unsigned osr		: 1;	/* One shot reading */
 	unsigned ping		: 1;	/* Ping target microcontroller */
-}DVflag;
+} DVflag;
 
 
 /**
@@ -106,7 +110,8 @@ void DVRT_UART_WriteByte(uint8_t txData){
 }
 
 void DVRT_WritePacket(void){
-	uint8_t i, k;
+	uint8_t i;
+	uint8_t k;
 	DVRT_UART_WriteByte(DV_START_OF_FRAME);
 	DVRT_UART_WriteByte(DVFrameCounter++);
 	if(DVflag.ping){
@@ -115,8 +120,10 @@ void DVRT_WritePacket(void){
 	}
 	else{
 		for (i = 0; i < DYNAMIC_VAR_PTR_COUNT; i++) {
-			for (k = 0; k < DVPMT[i].size; k++) {
-				DVRT_UART_WriteByte(*(DVPMT[i].address + k));
+			if (DVPMT[i].address != NULL) { // Null check for safety
+				for (k = 0; k < DVPMT[i].size; k++) {
+					DVRT_UART_WriteByte(DVPMT[i].address[k]); // Use array indexing
+				}
 			}		
 		}		
 	}		
@@ -127,7 +134,7 @@ void DVRT_WritePacket(void){
 void DVRT_Initialize(void) {
 	uint8_t i;
 	for (i = 0; i < DYNAMIC_VAR_PTR_COUNT; i++) {
-        DVPMT[i].address = 0;
+        DVPMT[i].address = NULL;
         DVPMT[i].size = 0;
     }
 	
@@ -148,16 +155,17 @@ void DVRT_Error_Callback(void)
 }
 
 
-void DVRT_Process(){
+void DVRT_Process(void){
 
-	if(error){
-		UART1_ErrorGet();
+	if(error != 0U){
+		USART_Error = UART1_ErrorGet();
 		rxBufPtr = 0;
 		error = 0;
 	}
 	else{
-		while(UART_DV->IsRxReady()) {
-		DVRT_ReceivedCmd.DVCmdArray[rxBufPtr++] = UART_DV->Read();
+		while(UART_DV->IsRxReady() != 0U) {
+		DVRT_ReceivedCmd.DVCmdArray[rxBufPtr] = UART_DV->Read();
+		rxBufPtr++;
 		}
 	} 	
 
@@ -184,7 +192,7 @@ void DVRT_Process(){
 void DVRT_HandleCommand(void) {
     uint8_t VARcount;
 	if(rxBufPtr >= DV_RX_CMD_MIN_SIZE){
-		if((DVRT_ReceivedCmd.DVCmdArray[0] == DV_START_OF_FRAME) && (DVRT_ReceivedCmd.DVCmdArray[rxBufPtr-1] == DV_END_OF_FRAME)){
+		if((DVRT_ReceivedCmd.DVCmdArray[0U] == DV_START_OF_FRAME) && (DVRT_ReceivedCmd.DVCmdArray[rxBufPtr-1U] == DV_END_OF_FRAME)){
 			switch (DVRT_ReceivedCmd.stream.command) {
 				case UPDATE_VARIABLE_POINTER_TABLE:
 				{
@@ -200,8 +208,8 @@ void DVRT_HandleCommand(void) {
 				{
 					VARcount = 0;
 					while (VARcount < DVRT_ReceivedCmd.Var.variablePointerTableSize) {
-						*(uint8_t *)(DVRT_ReceivedCmd.Var.variableAddress + VARcount) = DVRT_ReceivedCmd.Var.variableValue[VARcount];
-						VARcount++;
+						((uint8_t *)DVRT_ReceivedCmd.Var.variableAddress)[VARcount] = DVRT_ReceivedCmd.Var.variableValue[VARcount];
+        				VARcount++;
 					}
 					break;				
 				}	
@@ -236,6 +244,11 @@ void DVRT_HandleCommand(void) {
 						DVStreamInterval_Counter = DVStreamInterval;	 
 						break;
 				}	
+				default:
+				{
+					// Handle unexpected command
+					break;
+				}
 			}
 		} 
 	}
